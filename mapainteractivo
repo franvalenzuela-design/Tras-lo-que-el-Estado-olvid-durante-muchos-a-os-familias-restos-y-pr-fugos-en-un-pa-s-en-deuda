@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mapa Interactivo - Plan Nacional de Búsqueda</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; }
+    #map { height: 100%; width: 100%; }
+  </style>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="map"></div>
+
+<script>
+  const map = L.map('map').setView([-35.675, -71.543], 4.7);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  // 🔴 PUNTOS ROJOS – Zonas de investigación
+  const zonas = [
+    { sitio: "Pisagua", region: "Tarapacá", lat: -19.617, lon: -70.216 },
+    { sitio: "Mina La Veleidosa", region: "Antofagasta", lat: -23.650, lon: -70.400 },
+    { sitio: "Tocopilla", region: "Antofagasta", lat: -22.087, lon: -70.200 },
+    { sitio: "Cementerio Municipal de Copiapó", region: "Atacama", lat: -27.366, lon: -70.331 },
+    { sitio: "Mina El Águila", region: "Coquimbo", lat: -29.950, lon: -71.343 },
+    { sitio: "Cementerio N°3 de Playa Ancha", region: "Valparaíso", lat: -33.045, lon: -71.629 },
+    { sitio: "Curva M de Colliguay", region: "Valparaíso", lat: -33.171, lon: -71.267 },
+    { sitio: "Dunas de Los Molles", region: "Valparaíso", lat: -32.247, lon: -71.515 },
+    { sitio: "Rocas de Santo Domingo", region: "Valparaíso", lat: -33.653, lon: -71.607 },
+    { sitio: "Peldehue, Quilapilún", region: "Región Metropolitana", lat: -33.238, lon: -70.719 },
+    { sitio: "Aeródromo Peldehue", region: "Región Metropolitana", lat: -33.218, lon: -70.707 },
+    { sitio: "Regimiento de Artillería Colina", region: "Región Metropolitana", lat: -33.199, lon: -70.674 },
+    { sitio: "Fundo Las Tórtolas", region: "Región Metropolitana", lat: -33.225, lon: -70.740 },
+    { sitio: "Vertedero de Macul", region: "Región Metropolitana", lat: -33.503, lon: -70.578 },
+    { sitio: "Rinconada de Maipú", region: "Región Metropolitana", lat: -33.509, lon: -70.844 },
+    { sitio: "Cerro Chena y Paine", region: "Región Metropolitana", lat: -33.733, lon: -70.741 },
+    { sitio: "Colonia Dignidad", region: "Maule", lat: -35.9, lon: -71.7 },
+    { sitio: "Linares - El Peumo", region: "Maule", lat: -35.844, lon: -71.597 },
+    { sitio: "Linares - Quebradas Las Rosas", region: "Maule", lat: -35.849, lon: -71.595 },
+    { sitio: "Constitución - Roca La Ventana", region: "Maule", lat: -35.333, lon: -72.416 },
+    { sitio: "Constitución - Cruce Viñales", region: "Maule", lat: -35.292, lon: -72.399 },
+    { sitio: "Cementerio de Mulchén", region: "Biobío", lat: -37.717, lon: -72.233 },
+    { sitio: "Mulchén (sectores varios)", region: "Biobío", lat: -37.716, lon: -72.216 },
+    { sitio: "Regimiento Húsares de Angol", region: "La Araucanía", lat: -37.797, lon: -72.716 },
+    { sitio: "Cementerio de Nueva Imperial", region: "La Araucanía", lat: -38.744, lon: -72.948 },
+    { sitio: "Fundo Monte Flor, Lautaro", region: "La Araucanía", lat: -38.516, lon: -72.450 },
+    { sitio: "Cementerio de Valdivia", region: "Los Ríos", lat: -39.813, lon: -73.245 },
+    { sitio: "Sector Panguipulli", region: "Los Ríos", lat: -39.643, lon: -72.332 },
+    { sitio: "Puente Chamiza", region: "Los Lagos", lat: -41.521, lon: -72.883 },
+    { sitio: "Pilmaiquén, Osorno", region: "Los Lagos", lat: -40.573, lon: -73.145 },
+    { sitio: "Cementerio de Punta Arenas", region: "Magallanes", lat: -53.164, lon: -70.917 },
+    { sitio: "Casa de los DDHH", region: "Magallanes", lat: -53.157, lon: -70.917 },
+    { sitio: "Fundo Los Roblecitos", region: "Magallanes", lat: -53.180, lon: -70.930 }
+  ];
+
+  zonas.forEach(z => {
+    L.circleMarker([z.lat, z.lon], {
+      color: 'black',
+      fillColor: '#C70039', // rojo
+      fillOpacity: 0.9,
+      radius: 6,
+      weight: 2
+    })
+    .addTo(map)
+    .bindPopup(`<strong>${z.region}</strong><br>${z.sitio}`);
+  });
+
+  // 🔵 PUNTOS AZULES – Resumen regional
+  const resumen = {
+    "Tarapacá": { lat: -20.3, lon: -69.3, asistentes: 20, reuniones: 2 },
+    "Antofagasta": { lat: -23.65, lon: -70.4, asistentes: 140, reuniones: 14 },
+    "Atacama": { lat: -27.3, lon: -70.3, asistentes: 22, reuniones: 3 },
+    "Coquimbo": { lat: -29.9, lon: -71.2, asistentes: 36, reuniones: 8 },
+    "Valparaíso": { lat: -33.0, lon: -71.6, asistentes: 8, reuniones: 1 },
+    "Región Metropolitana": { lat: -33.4, lon: -70.6, asistentes: 295, reuniones: 18 },
+    "Maule": { lat: -35.4, lon: -71.7, asistentes: 186, reuniones: 10 },
+    "Biobío": { lat: -36.8, lon: -73.1, asistentes: 120, reuniones: 11 },
+    "La Araucanía": { lat: -38.7, lon: -72.6, asistentes: 35, reuniones: 3 },
+    "Los Ríos": { lat: -39.8, lon: -72.8, asistentes: 40, reuniones: 3 },
+    "Los Lagos": { lat: -41.5, lon: -73.0, asistentes: 42, reuniones: 6 },
+    "Magallanes": { lat: -53.1, lon: -70.9, asistentes: 30, reuniones: 1 }
+  };
+
+  for (const [region, data] of Object.entries(resumen)) {
+    L.circleMarker([data.lat, data.lon], {
+      color: 'black',
+      fillColor: '#0066cc', // azul
+      fillOpacity: 0.9,
+      radius: 7,
+      weight: 2
+    })
+    .addTo(map)
+    .bindPopup(`<strong>${region}</strong><br>Asistentes: ${data.asistentes}<br>Reuniones: ${data.reuniones}`);
+  }
+</script>
+</body>
+</html>
